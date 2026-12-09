@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.figurapanicexempt.mixin",
+  "plugin": "com.figurapanicexempt.mixin.FiguraPresentPlugin",
+  "refmap": "figurapanicexempt.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "AvatarManagerMixin",
+    "EntityRendererMixin",
+    "FiguraGuiMixin",
+    "PlayerTabOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

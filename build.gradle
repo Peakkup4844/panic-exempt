@@ -1,0 +1,117 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7.38'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+            // ./gradlew runClient -Pconnect=127.0.0.1:25599 joins that server once the game has started
+            if (project.hasProperty('connect'))
+                args '--quickPlayMultiplayer', project.property('connect')
+        }
+        server {
+            workingDirectory project.file('run/server')
+            args '--nogui'
+        }
+    }
+}
+
+// Adds the mixin config to the jar manifest and the runs, and generates the refmap that maps the
+// Minecraft names in the mixins to the names of the real game. MixinGradle also sets up the dev runs
+// so Figura's own refmap works with the dev names.
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+repositories {
+    // Figura comes from Modrinth. fg.repository serves the copy that fg.deobf makes of it.
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        forRepositories(fg.repository)
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+// Figura is a client-only mod and a real server does not have it, so it goes in the dev client's mods
+// folder (run/mods) instead of on the classpath that the dev server shares.
+configurations {
+    devClientMods { transitive = false }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // Figura: compiled against, not bundled in the mod jar
+    compileOnly fg.deobf("maven.modrinth:figura:${figura_version}")
+    devClientMods fg.deobf("maven.modrinth:figura:${figura_version}")
+    // MixinExtras comes inside Figura's jar, so it is present whenever these mixins apply.
+    // Its annotation processor writes the refmap entries for @WrapOperation; without it they are missing.
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+def syncDevClientMods = tasks.register('syncDevClientMods', Sync) {
+    from configurations.devClientMods
+    into layout.projectDirectory.dir('run/mods')
+    // keep any other mods put there by hand; only old Figura copies are replaced
+    preserve {
+        include '**'
+        exclude 'figura*.jar'
+    }
+}
+tasks.matching { it.name == 'runClient' }.configureEach {
+    dependsOn syncDevClientMods
+}
+
+processResources {
+    def props = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version]
+    inputs.properties props
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand props
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Implementation-Title'  : mod_name,
+                'Implementation-Version': mod_version
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('compileJava', JavaCompile) {
+    // The mixin annotation processor writes the whole refmap in one go. An incremental compile can skip it
+    // and leave the jar without a refmap, which only shows up in the real game.
+    options.incremental = false
+}
