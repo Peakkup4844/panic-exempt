@@ -1,66 +1,77 @@
 # Figura Panic Exempt (Forge 1.20.1, Figura 0.1.6)
 
-OP ใส่ชื่อผู้เล่นลงรายชื่อได้ แล้วอวตาร Figura ของผู้เล่นคนนั้นจะยังทำงานอยู่
-แม้ผู้เล่นคนอื่นจะเปิด Panic Mode ส่วนอวตารของคนอื่นยังหายไปตามปกติของ Figura
+Server operators can add players to an exempt list. While other players have Figura's
+Panic Mode turned on, the avatars of listed players keep working for them. Everyone else's
+avatars are still hidden, exactly as Figura normally does.
 
-## ติดตั้ง
+## Installation
 
-- **ทั้งบนเซิร์ฟเวอร์และ client ทุกคน**: ใส่ `figurapanicexempt-1.1.0.jar` ลงในโฟลเดอร์ `mods`
-- ผู้เล่นที่ไม่ได้ลงม็อดนี้ยังเข้าเซิร์ฟได้ แต่ Panic Mode ของเขาจะซ่อนทุกคนเหมือนเดิม
-- บนเซิร์ฟเวอร์ไม่ต้องมี Figura เพราะเซิร์ฟแค่เก็บรายชื่อแล้วส่งให้ client
-- ฝั่ง client ต้องใช้ Figura 0.1.6 ถ้าเป็นเวอร์ชันอื่น เกมจะไม่เปิดและแจ้งว่าต้องใช้ Figura เวอร์ชันไหน
-  (ม็อดนี้ใช้โค้ดภายในของ Figura 0.1.6 จึงล็อกเวอร์ชันไว้ กันเกมแครชทีหลัง)
+- **Server and every client**: put `figurapanicexempt-1.0.0.jar` in the `mods` folder.
+- Players without this mod can still join. Their own Panic Mode hides everyone, as usual.
+- The server does not need Figura. It only stores the list and sends it to clients.
+- Clients need Figura 0.1.6. With any other version the game refuses to start and says which
+  Figura version is required (the mod relies on Figura 0.1.6 internals, so the version is pinned
+  to avoid crashes later).
 
-## คำสั่ง (permission level 3: OP ทั่วไปมี level 4 อยู่แล้ว)
+## Commands
 
-| คำสั่ง | ทำอะไร |
+Permission level 3 is required (regular operators already have level 4).
+
+| Command | Effect |
 |---|---|
-| `/figuraexempt add <ผู้เล่น>` | เพิ่มเข้ารายชื่อ (ใช้ได้ทั้งชื่อหรือ selector เช่น `@a`) |
-| `/figuraexempt remove <ผู้เล่น>` | เอาออกจากรายชื่อ |
-| `/figuraexempt add uuid <uuid>` | เพิ่มด้วย UUID |
-| `/figuraexempt remove uuid <uuid>` | เอาออกด้วย UUID (ใช้กับรายชื่อที่ `list` แสดงเป็น UUID เพราะเซิร์ฟไม่รู้จักชื่อ) |
-| `/figuraexempt list` | ดูรายชื่อ |
-| `/figuraexempt clear` | ล้างรายชื่อทั้งหมด |
+| `/figuraexempt add <players>` | Add to the list (a name or a selector such as `@a`) |
+| `/figuraexempt remove <players>` | Remove from the list |
+| `/figuraexempt add uuid <uuid>` | Add by UUID |
+| `/figuraexempt remove uuid <uuid>` | Remove by UUID (for entries that `list` shows as a bare UUID because the server does not know the name) |
+| `/figuraexempt list` | Show the list |
+| `/figuraexempt clear` | Empty the list |
 
-- ใช้ level 3 เหมือน `/whitelist` และ `/ban` ทำให้ command block และ datapack แก้รายชื่อไม่ได้
-- ทุกครั้งที่แก้รายชื่อ จะแจ้ง OP คนอื่นและบันทึกลง log ของเซิร์ฟ
-- รายชื่อเก็บเป็น UUID ในไฟล์ `world/data/figurapanicexempt.dat` รับได้สูงสุด 4096 คน
-- client ได้รายชื่อตอนเข้าเซิร์ฟ และได้ใหม่ทันทีทุกครั้งที่มีการแก้
-- ควรเพิ่มผู้เล่นตอนเขาออนไลน์อยู่ หรือหลังจากเขาเคยเข้าเซิร์ฟแล้ว เพราะการหาชื่อใช้ข้อมูลผู้เล่นที่เซิร์ฟรู้จัก
+- Level 3 is the same as `/whitelist` and `/ban`, so command blocks and datapacks cannot edit the list.
+- Every change is announced to the other operators and written to the server log.
+- The list is stored as UUIDs in `world/data/figurapanicexempt.dat`, up to 4096 entries.
+- Clients receive the list when they join, and again immediately after every change.
+- Add players while they are online, or after they have joined the server once. Name lookup
+  uses the player data the server already knows.
 
-## ตอน Panic อวตารของคนในรายชื่อยังทำงานอะไรบ้าง
+## What keeps working for a listed player during Panic Mode
 
-- ตัวโมเดล สคริปต์ (tick/render) แอนิเมชัน event เสียง และ ping
-- ชื่อเหนือหัว และชื่อใน tab list ที่อวตารตั้งไว้ รวมถึง badge
-- เสียงและอนุภาคของคนในรายชื่อไม่ถูกตัด ตอนกดเปิดหรือปิด Panic
-- HUD ของอวตาร ถ้ากล้องอยู่ที่คนในรายชื่อ (เช่น ตัวเราเองอยู่ในรายชื่อ)
-- ถ้าเอาคนออกจากรายชื่อระหว่าง Panic อวตารของเขาจะหยุดทันที และเสียงกับอนุภาคที่ค้างจะหยุดด้วย เหมือน Panic ปกติของ Figura
+- The model, scripts (tick/render), animations, events, sounds and pings.
+- The custom name above the head and in the tab list, including badges.
+- Their sounds and particles are not cut when Panic Mode is toggled on or off.
+- The avatar HUD, if the camera is on a listed player (for example when you are on the list yourself).
+- If a player is removed from the list during Panic Mode, their avatar stops at once, and any
+  lingering sounds and particles stop too, as with a normal Figura panic.
 
-## ข้อจำกัด
+## Limitations
 
-- ชื่อในแชทที่ Figura ปรับแต่ง (ชื่อและ badge ในแชท) ยังเป็นแบบปกติตอน Panic
-  เพราะ Figura แต่งชื่อในแชทตอนข้อความเข้ามา ไม่ได้แยกตามผู้เล่น
-- ถ้าตัวเราเองอยู่ในรายชื่อ ปุ่มลัดของ Figura (เช่น action wheel) จะยังใช้ไม่ได้ตอน Panic
-  เพราะ Figura ปิดไว้ในโค้ดของตัวเอง
-- ถ้ามีม็อดอื่นแก้โค้ดวาดชื่อเหนือหัวหรือ tab list จุดเดียวกัน ชื่อที่อวตารตั้งไว้อาจกลับเป็นชื่อปกติตอน Panic
-  (เกมไม่แครช ส่วนอื่นของอวตารยังทำงาน)
-- Figura โหลดอวตารของผู้เล่นคนอื่นได้เฉพาะบัญชีแท้ (เซิร์ฟ online-mode) ถ้าเซิร์ฟเป็น offline-mode
-  Figura ไม่แสดงอวตารของคนอื่นอยู่แล้ว ม็อดนี้จึงไม่มีผล
+- Chat names and badges set by Figura stay vanilla during Panic Mode, because Figura styles
+  them when the message arrives and does not do so per player.
+- If you are on the list yourself, your Figura keybinds (such as the action wheel) stay disabled
+  during Panic Mode, because Figura switches them off in its own code.
+- If another mod hooks the same name-tag or tab-list rendering calls, the custom name may fall
+  back to the vanilla one during Panic Mode. The game does not crash and the rest of the avatar
+  keeps working.
+- Figura only loads other players' avatars for genuine accounts (online-mode servers). On an
+  offline-mode server Figura already shows no avatars for other players, so this mod has no effect.
 
-## บิลด์
+## Building
 
 ```powershell
 .\gradlew.bat build
 ```
 
-- ต้องมี JDK 17 ในเครื่อง Gradle หาเองจาก `gradle/gradle-daemon-jvm.properties`
-- Gradle โหลด Figura 0.1.6 (Forge) จาก Modrinth มาใช้ตอนคอมไพล์ ไม่ได้รวมอยู่ในไฟล์ม็อด
-- ไฟล์ที่ได้คือ `build/libs/figurapanicexempt-1.1.0.jar`
+- JDK 17 is required. Gradle picks it up from `gradle/gradle-daemon-jvm.properties`.
+- Figura 0.1.6 (Forge) is downloaded from Modrinth at compile time. It is not bundled in the jar.
+- The output is `build/libs/figurapanicexempt-1.0.0.jar`.
 
-## ทดสอบใน dev
+## Development testing
 
-- `.\gradlew.bat runClient` เปิด client ทดสอบ (Figura ถูกวางไว้ใน `run/mods` ให้เอง)
-- `.\gradlew.bat runServer` เปิดเซิร์ฟทดสอบใน `run/server` โดยไม่มี Figura เหมือนเซิร์ฟจริง
-  (ครั้งแรกต้องยอมรับ EULA ใน `run/server/eula.txt`)
-- `.\gradlew.bat runClient -Pconnect=127.0.0.1:25599` เปิด client แล้วต่อเข้าเซิร์ฟที่ระบุทันที
-  (เซิร์ฟทดสอบในเครื่องนี้ตั้งพอร์ต 25599 ไว้ใน `run/server/server.properties`)
+- `.\gradlew.bat runClient` starts a test client (Figura is placed in `run/mods` automatically).
+- `.\gradlew.bat runServer` starts a test server in `run/server` without Figura, like a real server.
+  Accept the EULA in `run/server/eula.txt` the first time.
+- `.\gradlew.bat runClient -Pconnect=127.0.0.1:25599` starts a client and connects straight to the
+  given server (the test server's port is set in `run/server/server.properties`).
+
+## License
+
+Copyright (c) 2026 Peakk. All rights reserved. See [LICENSE](LICENSE).
