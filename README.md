@@ -74,4 +74,6 @@ Permission level 3 is required (regular operators already have level 4).
 
 ## License
 
-Copyright (c) 2026 Peakk. All rights reserved. See [LICENSE](LICENSE).
+MIT License. Copyright (c) 2026 Peakk. See [LICENSE](LICENSE).
+
+Figura is a separate project under its own license. No Figura code is included in this repository or in its builds.
